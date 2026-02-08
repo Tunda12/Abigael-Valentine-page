@@ -22,40 +22,41 @@ body{
 /* Floating photos */
 .photo{
   position:absolute;
-  width:95px;
-  height:95px;
+  width:80px;
+  height:80px;
   border-radius:50%;
   object-fit:cover;
   border:3px solid rgba(255,255,255,0.7);
   box-shadow:0 10px 25px rgba(0,0,0,0.2);
 }
-.photo.one{ top:20px; left:20px; }
-.photo.two{ top:20px; right:20px; }
-.photo.three{ bottom:25px; left:50%; transform:translateX(-50%); }
+.photo.one{ top:10px; left:10px; }
+.photo.two{ top:10px; right:10px; }
+.photo.three{ bottom:10px; left:50%; transform:translateX(-50%); }
 
 /* Card */
 .card{
   background:rgba(255,255,255,0.25);
   backdrop-filter:blur(14px);
-  padding:40px 35px;
+  padding:35px 25px;
   border-radius:30px;
-  max-width:520px;
-  width:94%;
+  max-width:500px;
+  width:95%;
   text-align:center;
   color:#3a003a;
   box-shadow:0 25px 60px rgba(0,0,0,0.25);
+  z-index:1;
 }
 
 h1{
   font-family:'Playfair Display',serif;
-  font-size:2.3em;
+  font-size:2.2em;
   margin-bottom:10px;
 }
 
 p{
   font-size:1.05em;
-  line-height:1.75;
-  margin-bottom:15px;
+  line-height:1.6;
+  margin-bottom:12px;
 }
 
 .soft{
@@ -65,8 +66,8 @@ p{
 }
 
 button{
-  margin:15px 10px;
-  padding:14px 38px;
+  margin:12px 8px;
+  padding:12px 30px;
   border:none;
   border-radius:40px;
   font-size:1em;
@@ -90,15 +91,17 @@ button:hover{
 }
 
 #response{
-  margin-top:22px;
+  margin-top:18px;
   font-size:1.2em;
   font-weight:500;
-  min-height:70px;
+  min-height:60px;
+  position:relative;
+  z-index:2;
 }
 
 /* Bloom flower */
 .flower{
-  font-size:60px;
+  font-size:50px;
   animation:bloom 1.4s ease forwards;
 }
 
@@ -110,7 +113,7 @@ button:hover{
 /* Falling flowers */
 .falling-flower{
   position:fixed;
-  font-size:32px;
+  font-size:28px;
   animation: fall 4s linear forwards;
   pointer-events:none;
   z-index:999;
@@ -124,7 +127,7 @@ button:hover{
 /* Name pop */
 .name-pop{
   position:fixed;
-  font-size:2.2em;
+  font-size:2em;
   font-weight:700;
   color:#ff2f6d;
   animation: popFade 3s ease forwards;
@@ -136,6 +139,29 @@ button:hover{
   0%{transform:scale(0);opacity:0;}
   30%{transform:scale(1.2);opacity:1;}
   100%{transform:scale(1);opacity:0;}
+}
+
+/* Music button */
+#musicBtn{
+  position:fixed;
+  bottom:15px;
+  right:15px;
+  background:#ff4b7d;
+  color:white;
+  padding:10px 20px;
+  border:none;
+  border-radius:25px;
+  cursor:pointer;
+  z-index:1000;
+}
+
+/* Responsive for phones and tablets */
+@media (max-width:480px){
+  .card{ padding:20px; width:95%; }
+  h1{ font-size:1.6em; }
+  p{ font-size:0.95em; line-height:1.4; }
+  .photo{ width:50px; height:50px; }
+  button{ padding:10px 18px; font-size:0.9em; }
 }
 </style>
 </head>
@@ -181,40 +207,44 @@ button:hover{
   <div id="response"></div>
 </div>
 
+<!-- Music button -->
+<button id="musicBtn" onclick="toggleMusic()">Play Music 🎵</button>
+<audio id="music" src="music.mp3" loop></audio>
+
 <script>
 let noTap = 0;
+let musicPlaying = false;
 
 function yesAnswer(){
   document.getElementById('response').innerHTML =
-    '<div class="flower">🌸</div>' +
-    'Somewhere between this moment and forever,<br>my heart just chose you 💖';
-
+    '<div class="flower">🌸</div>Somewhere between this moment and forever,<br>my heart just chose you 💖';
   flowerRain(50);
   showFrankline(5);
   sendChoice('YES');
 }
 
-function noAnswer(){
-  noTap++;
-  if(noTap === 1){
-    document.getElementById('response').innerHTML =
-      'Are you sure, Abigael? 🌧️';
-  } else {
-    document.getElementById('response').innerHTML =
-      'Even unanswered, this feeling remains gentle 🌹';
-    sendChoice('NO');
-  }
+function noAnswer() {
+    noTap++;
+    const response = document.getElementById('response'); // <-- inside the function
+
+    if(noTap === 1){
+        response.innerHTML = 'Are you sure, Abigael? 🌧️';
+    } else {
+        response.innerHTML = 'Even unanswered, this feeling remains gentle 🌹';
+        sendChoice('NO');
+    }
 }
 
+
 function flowerRain(count){
-  const flowers = ['🌸','🌷','🌹','💐','🌺'];
+  const flowers=['🌸','🌷','🌹','💐','🌺'];
   for(let i=0;i<count;i++){
-    const f = document.createElement('div');
-    f.className = 'falling-flower';
-    f.innerText = flowers[Math.floor(Math.random()*flowers.length)];
-    f.style.left = Math.random()*100 + 'vw';
-    f.style.animationDelay = Math.random()*2 + 's';
-    f.style.fontSize = (20 + Math.random()*30) + 'px';
+    const f=document.createElement('div');
+    f.className='falling-flower';
+    f.innerText=flowers[Math.floor(Math.random()*flowers.length)];
+    f.style.left=Math.random()*100+'vw';
+    f.style.animationDelay=Math.random()*2+'s';
+    f.style.fontSize=(20 + Math.random()*30)+'px';
     document.body.appendChild(f);
     setTimeout(()=>f.remove(),4000);
   }
@@ -223,11 +253,11 @@ function flowerRain(count){
 function showFrankline(times){
   for(let i=0;i<times;i++){
     setTimeout(()=>{
-      const name = document.createElement('div');
-      name.className = 'name-pop';
-      name.innerText = 'Frankline 💖';
-      name.style.top = Math.random()*70 + 'vh';
-      name.style.left = Math.random()*60 + 'vw';
+      const name=document.createElement('div');
+      name.className='name-pop';
+      name.innerText='Frankline 💖';
+      name.style.top=Math.random()*70+'vh';
+      name.style.left=Math.random()*60+'vw';
       document.body.appendChild(name);
       setTimeout(()=>name.remove(),3000);
     }, i * 500);
@@ -245,10 +275,21 @@ function sendChoice(choice){
     })
   });
 }
+
+// Music toggle
+function toggleMusic(){
+  const music=document.getElementById('music');
+  if(!musicPlaying){
+    music.play();
+    musicPlaying=true;
+    document.getElementById('musicBtn').innerText='Pause Music 🎵';
+  } else {
+    music.pause();
+    musicPlaying=false;
+    document.getElementById('musicBtn').innerText='Play Music 🎵';
+  }
+}
 </script>
 
 </body>
 </html>
-
-</html>
->>>>>>> 960eb85a4f21bd7bd0d51fc1369ab48172827b95
